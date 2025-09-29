@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Análisis de Consecuencias</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100">
+
+    <header class="bg-gray-800 text-white p-5 shadow-lg">
+        <h1 class="text-2xl font-bold text-center">Dashboard de Análisis Integral de Consecuencias</h1>
+    </header>
+
+    <main id="report-container" class="max-w-7xl mx-auto my-8 p-8 bg-white rounded-xl shadow-2xl">
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+
+            <div class="space-y-8">
+
+                <section>
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Información General del Escenario</h2>
+                    <div class="space-y-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <div>
+                            <label for="tituloEscenario" class="font-medium text-sm">Título del escenario</label>
+                            <input type="text" id="tituloEscenario" placeholder="Ej: Rotura de ducto de gas en zona industrial" class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                        <div>
+                            <label for="descripcionEscenario" class="font-medium text-sm">Descripción breve</label>
+                            <textarea id="descripcionEscenario" placeholder="Descripción corta del evento y sus características principales." rows="2" class="w-full p-2 border rounded-md mt-1"></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Variables Básicas del Evento</h2>
+                    <div class="space-y-4 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="longitud_afectada" class="font-medium text-sm">Longitud afectada (km)</label>
+                                <input type="number" id="longitud_afectada" placeholder="Ej: 2" class="w-full p-2 border rounded-md mt-1">
+                            </div>
+                            <div>
+                                <label for="caudal_liberado" class="font-medium text-sm">Caudal liberado (m³/h)</label>
+                                <input type="number" id="caudal_liberado" placeholder="Ej: 5000" class="w-full p-2 border rounded-md mt-1">
+                            </div>
+                            <div>
+                                <label for="tiempo_fuga" class="font-medium text-sm">Tiempo de fuga (horas)</label>
+                                <input type="number" id="tiempo_fuga" placeholder="Ej: 3" class="w-full p-2 border rounded-md mt-1">
+                            </div>
+                            <div>
+                                <label for="densidad_poblacional" class="font-medium text-sm">Densidad poblacional (pers/km²)</label>
+                                <input type="number" id="densidad_poblacional" placeholder="Ej: 1000" class="w-full p-2 border rounded-md mt-1">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="area_impacto" class="font-medium text-sm">Área de impacto (km²)</label>
+                            <input type="number" id="area_impacto" placeholder="Ej: 2.5" class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-bold text-red-600 mb-4">1. Variables de Impacto Humano</h2>
+                    <div class="space-y-4 p-4 bg-red-50 rounded-lg border border-red-200">
+                        <div>
+                            <label for="vsl_afectados" class="font-medium text-sm">Población afectada (calculado)</label>
+                            <input type="number" id="vsl_afectados" class="w-full p-2 border rounded-md mt-1 bg-slate-200 font-bold" readonly>
+                        </div>
+                        <div>
+                            <label for="vsl_muertes" class="font-medium text-sm">Número de fallecidos estimados</label>
+                            <input type="number" id="vsl_muertes" placeholder="Ej: 2" class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                        <div>
+                            <label for="vsl_valor" class="font-medium text-sm">VSL por persona (USD)</label>
+                            <input type="number" id="vsl_valor" placeholder="Ej: 3000000" class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                        <div>
+                            <label for="daly_lesionados" class="font-medium text-sm">Nº de lesionados graves</label>
+                            <input type="number" id="daly_lesionados" placeholder="Ej: 10" class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-bold text-blue-600 mb-4">2. Variables de Impacto Operacional y Financiero</h2>
+                    <div class="space-y-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                        <div>
+                            <label for="costo_reparacion" class="font-medium text-sm">Costo de reparación de activos (USD)</label>
+                            <input type="number" id="costo_reparacion" placeholder="Ej: 500000" class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                        <div>
+                            <label for="costo_multas" class="font-medium text-sm">Multas y sanciones estimadas (USD)</label>
+                            <input type="number" id="costo_multas" placeholder="Ej: 120000" class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                        <div>
+                            <label for="dias_interrupcion" class="font-medium text-sm">Días de interrupción del negocio</label>
+                            <input type="number" id="dias_interrupcion" placeholder="Ej: 30" class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                        <div>
+                            <label for="ingresos_diarios" class="font-medium text-sm">Ingresos perdidos por día (USD)</label>
+                            <input type="number" id="ingresos_diarios" placeholder="Ej: 25000" class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-bold text-green-600 mb-4">3. Variables de Impacto Ambiental</h2>
+                    <div class="space-y-4 p-4 bg-green-50 rounded-lg border border-green-200">
+                        <div>
+                            <label for="costo_remediacion" class="font-medium text-sm">Costo de limpieza y remediación (USD)</label>
+                            <input type="number" id="costo_remediacion" placeholder="Ej: 800000" class="w-full p-2 border rounded-md mt-1">
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="text-xl font-bold text-yellow-600 mb-4">4. Variables de Impacto Reputacional</h2>
+                    <div class="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                        <label for="impacto_reputacional" class="font-medium text-sm">Nivel de impacto en la reputación</label>
+                        <select id="impacto_reputacional" class="w-full p-2 border rounded-md mt-1">
+                            <option value="0" selected>No evaluar</option>
+                            <option value="0.05">Bajo (5%)</option>
+                            <option value="0.15">Medio (15%)</option>
+                            <option value="0.30">Alto (30%)</option>
+                            <option value="0.50">Severo (50%)</option>
+                        </select>
+                    </div>
+                </section>
+            </div>
+
+            <div class="space-y-6">
+                <div class="p-6 bg-gray-800 text-white rounded-lg text-center shadow-xl sticky top-8">
+                    <h2 class="text-2xl font-bold mb-4">Impacto Económico Total Estimado</h2>
+                    <p class="text-5xl font-extrabold text-cyan-400">$<span id="impactoTotal">0</span></p>
+                    <div class="mt-6 p-4 bg-gray-700 rounded-lg">
+                        <h3 class="text-xl font-bold text-white mb-4">Desglose de Consecuencias</h3>
+                        <div class="space-y-3 text-lg text-left">
+                            <div class="flex justify-between items-center">
+                                <span class="text-red-400 font-semibold">Costo Humano:</span>
+                                <span class="font-bold">$<span id="costoHumano">0</span></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-blue-400 font-semibold">Costo Operacional:</span>
+                                <span class="font-bold">$<span id="costoOperacional">0</span></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-green-400 font-semibold">Costo Ambiental:</span>
+                                <span class="font-bold">$<span id="costoAmbiental">0</span></span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-yellow-400 font-semibold">Costo Reputacional:</span>
+                                <span class="font-bold">$<span id="costoReputacional">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 p-4 bg-gray-900 rounded-lg">
+                        <canvas id="breakdownChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="text-center mt-10 lg:col-span-2">
+            <button onclick="descargarPDF()" class="bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition-colors shadow-lg">
+                Descargar Reporte en PDF
+            </button>
+        </div>
+    </main>
+
+    <script>
+        let breakdownChart;
+
+        function calcularResultados() {
+            const areaImpacto = parseFloat(document.getElementById('area_impacto').value) || 0;
+            const densidadPoblacional = parseFloat(document.getElementById('densidad_poblacional').value) || 0;
+            const vslMuertes = parseFloat(document.getElementById('vsl_muertes').value) || 0;
+            const vslValor = parseFloat(document.getElementById('vsl_valor').value) || 0;
+            const dalyLesionados = parseFloat(document.getElementById('daly_lesionados').value) || 0;
+            const costoReparacion = parseFloat(document.getElementById('costo_reparacion').value) || 0;
+            const costoMultas = parseFloat(document.getElementById('costo_multas').value) || 0;
+            const diasInterrupcion = parseFloat(document.getElementById('dias_interrupcion').value) || 0;
+            const ingresosDiarios = parseFloat(document.getElementById('ingresos_diarios').value) || 0;
+            const costoRemediacion = parseFloat(document.getElementById('costo_remediacion').value) || 0;
+            const reputacionMultiplier = parseFloat(document.getElementById('impacto_reputacional').value) || 0;
+
+            const poblacionAfectada = areaImpacto * densidadPoblacional;
+            document.getElementById('vsl_afectados').value = poblacionAfectada.toFixed(0);
+
+            const costoHumano = (vslMuertes * vslValor) + (dalyLesionados * 100000);
+            const costoOperacional = costoReparacion + costoMultas + (diasInterrupcion * ingresosDiarios);
+            const costoAmbiental = costoRemediacion;
+
+            const costoBaseTotal = costoHumano + costoOperacional + costoAmbiental;
+            const costoReputacional = costoBaseTotal * reputacionMultiplier;
+
+            const impactoTotal = costoBaseTotal + costoReputacional;
+
+            document.getElementById('costoHumano').innerText = costoHumano.toLocaleString();
+            document.getElementById('costoOperacional').innerText = costoOperacional.toLocaleString();
+            document.getElementById('costoAmbiental').innerText = costoAmbiental.toLocaleString();
+            document.getElementById('costoReputacional').innerText = costoReputacional.toLocaleString();
+            document.getElementById('impactoTotal').innerText = impactoTotal.toLocaleString();
+
+            actualizarGraficos(costoHumano, costoOperacional, costoAmbiental, costoReputacional);
+        }
+
+        function inicializarGraficos() {
+            const ctx = document.getElementById('breakdownChart').getContext('2d');
+            Chart.defaults.color = '#cbd5e1';
+            breakdownChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Humano', 'Operacional', 'Ambiental', 'Reputacional'],
+                    datasets: [{ 
+                        data: [0, 0, 0, 0], 
+                        backgroundColor: ['#ef4444', '#3b82f6', '#22c55e', '#f59e0b'],
+                        borderColor: '#1f2937', 
+                        borderWidth: 4 
+                    }]
+                },
+                options: { 
+                    plugins: { 
+                        title: { display: true, text: 'Desglose de Impacto Económico', font: { size: 16 }, color: '#f9fafb' },
+                        legend: { position: 'bottom', labels: { color: '#cbd5e1' } }
+                    } 
+                }
+            });
+        }
+
+        function actualizarGraficos(humano, operacional, ambiental, reputacional) {
+            breakdownChart.data.datasets[0].data = [humano, operacional, ambiental, reputacional];
+            breakdownChart.update();
+        }
+
+        async function descargarPDF() {
+            const reportElement = document.getElementById('report-container');
+            const { jsPDF } = window.jspdf;
+            reportElement.classList.add('bg-white');
+            reportElement.classList.remove('shadow-2xl');
+
+            const canvas = await html2canvas(reportElement, { scale: 2, windowWidth: 1200 });
+
+            reportElement.classList.remove('bg-white');
+            reportElement.classList.add('shadow-2xl');
+
+            const imgData = canvas.toDataURL('image/png');
+
+            const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const imgProps= pdf.getImageProperties(imgData);
+            const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+
+            const escenario = document.getElementById('tituloEscenario').value.trim() || 'Sin-Titulo';
+            pdf.save(`Reporte_Impacto_${escenario.replace(/ /g, '_')}.pdf`);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            inicializarGraficos();
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => input.addEventListener('input', calcularResultados));
+        });
+    </script>
+</body>
+</html>
